@@ -43,9 +43,25 @@
     <article class="card"><p class="lbl">Presupuesto usado</p><p class="num" id="pct">—</p></article>
   </section>
 
+  <section class="stats s4">
+    <article class="card"><p class="lbl">💵 Ingresos</p><p class="num" id="inc">—</p></article>
+    <article class="card"><p class="lbl">⚖ Balance (ingresos − gastos)</p><p class="num" id="bal">—</p></article>
+    <article class="card"><p class="lbl">🧾 Movimientos</p><p class="num" id="cnt">—</p></article>
+    <article class="card"><p class="lbl">📅 Gastado hoy</p><p class="num" id="today">—</p></article>
+  </section>
+
   <section class="charts">
     <article class="card"><h2>Gasto por categoría</h2><div id="donut"></div></article>
     <article class="card"><h2>Evolución en el mes</h2><div id="line"></div></article>
+  </section>
+
+  <section class="charts">
+    <article class="card"><h2>🎯 Presupuesto por categoría</h2><div id="catB"></div></article>
+    <article class="card"><h2>⏰ Próximos vencimientos</h2><ul class="list" id="upc"></ul></article>
+  </section>
+  <section class="charts">
+    <article class="card"><h2>📊 Ingresos vs gastos (6 meses)</h2><div id="bars"></div></article>
+    <article class="card"><h2>🕘 Últimos movimientos</h2><ul class="list" id="recent"></ul></article>
   </section>
 
   <section class="card">
@@ -66,15 +82,24 @@
 
 <dialog id="expDlg">
   <form id="expForm" autocomplete="off">
-    <h2 id="xTitle">Nuevo gasto</h2>
+    <h2 id="xTitle">Nuevo movimiento</h2>
     <input type="hidden" id="xId">
+    <label id="xTipoL">Tipo<select id="xTipo"><option value="g">Gasto</option><option value="i">Ingreso</option><option value="c">Compra con tarjeta</option></select></label>
     <label>Fecha<input type="date" id="xDate" required></label>
     <label>Descripción<input type="text" id="xDesc" maxlength="80" required></label>
-    <label>Categoría<select id="xCat" required></select></label>
-    <label>Monto<input type="number" id="xAmt" inputmode="decimal" min="0.01" step="0.01" required></label>
+    <label data-k="g c">Categoría<select id="xCat"></select></label>
+    <label data-k="i">Categoría del ingreso<input type="text" id="xICat" list="iCats" maxlength="30" placeholder="Sueldo, ventas…"><datalist id="iCats"></datalist></label>
+    <label><span id="xAmtT">Monto</span><input type="number" id="xAmt" inputmode="decimal" min="0.01" step="0.01" required></label>
+    <label data-k="i">Observaciones<input type="text" id="xObs" maxlength="200"></label>
+    <div data-k="c" class="grid3">
+      <label>Tarjeta<select id="xCard"></select></label>
+      <label>Cuotas<input type="number" id="xN" min="1" max="60" value="1" inputmode="numeric"></label>
+      <label>Primer vencimiento<input type="date" id="xDue"></label>
+    </div>
+    <p class="sub" data-k="c" id="xCuota"></p>
     <div class="row end">
       <button type="button" class="btn ghost" data-close>Cancelar</button>
-      <button class="btn">Guardar gasto</button>
+      <button class="btn">Guardar</button>
     </div>
   </form>
 </dialog>
@@ -93,6 +118,23 @@
       <input type="text" id="nName" placeholder="Nueva categoría" maxlength="30" required>
       <button class="btn">Agregar categoría</button>
     </form>
+    <h3>Tarjetas de crédito</h3>
+    <div id="cardList" class="chips"></div>
+    <form id="cardForm" class="catrow" autocomplete="off"><input type="text" id="nCard" placeholder="Ej: Visa Galicia" maxlength="30" required><button class="btn">Agregar tarjeta</button></form>
+    <h3>Recordatorios de pago</h3>
+    <div id="remList"></div>
+    <form id="remForm" class="grid3" autocomplete="off">
+      <label>Nombre<input type="text" id="rN" maxlength="40" placeholder="Alquiler, luz…" required></label>
+      <label>Fecha<input type="date" id="rD" required></label>
+      <label>Frecuencia<select id="rF"><option value="monthly">Mensual</option><option value="once">Una vez</option><option value="yearly">Anual</option></select></label>
+      <label>Monto (opcional)<input type="number" id="rA" min="0" step="0.01" inputmode="decimal"></label>
+      <button class="btn">Agregar recordatorio</button>
+    </form>
+    <button type="button" class="btn ghost" id="notifBtn">Activar notificaciones</button>
+    <h3>Seguridad</h3>
+    <p class="sub" id="pinState"></p>
+    <div class="catrow"><input type="password" id="pinNew" placeholder="Nuevo PIN o contraseña (mín. 4)" autocomplete="new-password"><button type="button" class="btn" id="pinSave">Guardar</button><button type="button" class="btn ghost" id="pinOff">Quitar</button></div>
+    <label>Bloqueo automático tras<select id="sLock"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></label>
     <h3>Datos</h3>
     <div class="row wrap-r">
       <button class="btn ghost" id="expJson">Exportar respaldo JSON</button>
@@ -104,6 +146,7 @@
   </div>
 </dialog>
 
+<div id="lock" hidden><form id="lockForm"><p class="lockIc">🔒</p><h2>Mi Presupuesto</h2><input type="password" id="lockIn" autocomplete="current-password" placeholder="PIN o contraseña" required><button class="btn">Desbloquear</button><p class="sub" id="lockErr"></p></form></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
