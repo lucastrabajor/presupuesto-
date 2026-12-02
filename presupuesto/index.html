@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Presupuesto</title>
+<meta name="description" content="Control de gastos mensuales, sin conexión.">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Presupuesto">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="month">
+    <button class="ic" id="prev" aria-label="Mes anterior">‹</button>
+    <h1 id="monthLabel">Mes</h1>
+    <button class="ic" id="next" aria-label="Mes siguiente">›</button>
+  </div>
+  <div class="tools">
+    <button class="ic" id="themeBtn" aria-label="Cambiar tema">◐</button>
+    <button class="ic" id="setBtn" aria-label="Ajustes">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="alert" class="alert" hidden></div>
+
+  <section class="hero">
+    <p class="lbl">Te queda</p>
+    <p class="big" id="remain">—</p>
+    <div class="track"><div class="fill" id="bar"></div><i class="m80"></i></div>
+    <p class="sub"><span id="spentTxt"></span></p>
+  </section>
+
+  <section class="stats">
+    <article class="card"><p class="lbl">Presupuesto</p><p class="num" id="budget">—</p></article>
+    <article class="card"><p class="lbl">Total gastado</p><p class="num" id="spent">—</p></article>
+    <article class="card"><p class="lbl">Presupuesto usado</p><p class="num" id="pct">—</p></article>
+  </section>
+
+  <section class="charts">
+    <article class="card"><h2>Gasto por categoría</h2><div id="donut"></div></article>
+    <article class="card"><h2>Evolución en el mes</h2><div id="line"></div></article>
+  </section>
+
+  <section class="card">
+    <h2>Historial</h2>
+    <div class="filters">
+      <input type="search" id="fQ" placeholder="Buscar descripción" aria-label="Buscar por descripción">
+      <select id="fCat" aria-label="Filtrar por categoría"></select>
+      <label>Desde <input type="date" id="fFrom"></label>
+      <label>Hasta <input type="date" id="fTo"></label>
+      <button class="btn ghost" id="fClear">Limpiar</button>
+    </div>
+    <p class="sub" id="listInfo"></p>
+    <ul id="list" class="list"></ul>
+  </section>
+</main>
+
+<button class="fab" id="addBtn" aria-label="Agregar gasto">+</button>
+
+<dialog id="expDlg">
+  <form id="expForm" autocomplete="off">
+    <h2 id="xTitle">Nuevo gasto</h2>
+    <input type="hidden" id="xId">
+    <label>Fecha<input type="date" id="xDate" required></label>
+    <label>Descripción<input type="text" id="xDesc" maxlength="80" required></label>
+    <label>Categoría<select id="xCat" required></select></label>
+    <label>Monto<input type="number" id="xAmt" inputmode="decimal" min="0.01" step="0.01" required></label>
+    <div class="row end">
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button class="btn">Guardar gasto</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <div class="dlg">
+    <h2>Ajustes</h2>
+    <div class="grid2">
+      <label>Presupuesto mensual<input type="number" id="sBudget" inputmode="decimal" min="0" step="0.01"></label>
+      <label>Moneda<select id="sCur"><option>ARS</option><option>USD</option><option>EUR</option><option>MXN</option><option>CLP</option><option>COP</option><option>UYU</option><option>BRL</option></select></label>
+    </div>
+    <h3>Categorías</h3>
+    <div id="catList"></div>
+    <form id="catForm" class="catrow" autocomplete="off">
+      <input type="color" id="nColor" value="#1f6f5c" aria-label="Color">
+      <input type="text" id="nName" placeholder="Nueva categoría" maxlength="30" required>
+      <button class="btn">Agregar categoría</button>
+    </form>
+    <h3>Datos</h3>
+    <div class="row wrap-r">
+      <button class="btn ghost" id="expJson">Exportar respaldo JSON</button>
+      <button class="btn ghost" id="impBtn">Importar respaldo JSON</button>
+      <button class="btn ghost" id="expCsv">Exportar historial CSV</button>
+      <input type="file" id="impFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="row end"><button class="btn" data-close>Listo</button></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
